@@ -104,6 +104,8 @@ No unit test framework in this repo — verification is render-based, same as he
 - [x] README documents the secret contract, ports, and migration notes; no secret material anywhere in the repo
 - [x] boaboa-iac refactor (tracked in the boaboa-iac initiative spec) consumes this chart via `targetRevision: "0.*"`
 
+**Amendment (0.4.0, 2026-12-14):** image bumped `3.3.1` → `3.6.0` (we had skipped the 3.3.2 security release, GHSA-c8f3-pqr2-rr24) and `common` bumped `5.2.1` → `5.4.0`; render parity verified. Consumer impact: upstream 3.5.0 started constraining Django `ALLOWED_HOSTS` when `PAPERLESS_URL` is set, which breaks kubelet's HTTP probes (they send the pod IP as `Host`) — consumers that set `PAPERLESS_URL` must also set `PAPERLESS_ALLOWED_HOSTS` or use TCP probes (documented in the chart README).
+
 ## Open Questions
 
 None — all decisions were confirmed with the repo owner during planning:
