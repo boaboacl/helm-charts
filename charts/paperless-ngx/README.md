@@ -119,7 +119,7 @@ ingress:
 
 | Key | Default | Description |
 |---|---|---|
-| `controllers.main.containers.main.image.tag` | `3.3.1` | Pinned upstream image tag |
+| `controllers.main.containers.main.image.tag` | `3.6.0` | Pinned upstream image tag |
 | `secret.existingSecrets` | `[]` | Existing Secrets injected via `envFrom` (disabled until set) |
 | `controllers.main.containers.main.env` | see `values.yaml` | empty by default — SQLite + bundled redis; DB/auth/TZ wiring is consumer-supplied (examples commented in `values.yaml`) |
 | `persistence.media.size` | `20Gi` | Scanned documents and thumbnails (`/usr/src/paperless/media`) |
@@ -149,3 +149,5 @@ kubectl -n applications exec deploy/paperless-ngx-main -- superuser --help
 ```
 
 Upgrades: bump the image tag in `values.yaml` (and `appVersion` in `Chart.yaml`), bump the chart version, and let Argo/`helm upgrade` roll the deployment. PVCs are retained.
+
+**Heads-up (upstream 3.5.0+):** when `PAPERLESS_URL` is set, Paperless now restricts Django's `ALLOWED_HOSTS` to that hostname plus loopback (previously any host was accepted). Kubelet HTTP probes send the **pod IP** in the `Host` header, so with `PAPERLESS_URL` set the readiness/liveness probes get HTTP 400 and the pod never becomes Ready. Consumers that set `PAPERLESS_URL` must also set `PAPERLESS_ALLOWED_HOSTS` (e.g. `*` — Traefik's Host rule still gates external traffic) or switch the probes to TCP.
