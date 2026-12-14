@@ -62,7 +62,7 @@ charts/paperless-ngx/
 
 - `controllers.main`: type `deployment`, `strategy: Recreate`, `replicas: 1`
   - container `main`: image `ghcr.io/paperless-ngx/paperless-ngx:2.20.15`, port 8000 `http`
-  - `env` (plain values, from current live manifests): `TZ`, `PAPERLESS_URL`, `PAPERLESS_DBENGINE=postgres`, `PAPERLESS_DBHOST` (CNPG rw service FQDN), `PAPERLESS_DBNAME=paperless`, `PAPERLESS_OCR_LANGUAGES=spa`, `PAPERLESS_OCR_LANGUAGE=eng+spa`, `PAPERLESS_APPS=allauth.socialaccount.providers.openid_connect`, `PAPERLESS_DISABLE_REGULAR_LOGIN=true`, `PAPERLESS_REDIRECT_LOGIN_TO_SSO=true`, `PAPERLESS_SOCIAL_ACCOUNT_SYNC_GROUPS=true`
+  - `env` (plain values, from current live manifests): ~~`TZ`, `PAPERLESS_URL`, `PAPERLESS_DBENGINE`, `PAPERLESS_DBHOST`, `PAPERLESS_DBNAME`, `PAPERLESS_OCR_LANGUAGES`, `PAPERLESS_OCR_LANGUAGE`, `PAPERLESS_APPS`, `PAPERLESS_DISABLE_REGULAR_LOGIN`, `PAPERLESS_REDIRECT_LOGIN_TO_SSO`, `PAPERLESS_SOCIAL_ACCOUNT_SYNC_GROUPS`~~ — **all site env moved to the consumer's values in 0.2.0** (SQLite is the chart default backend; Postgres/OIDC/OCR/TZ wiring appears as commented examples and in the boaboa-iac `valuesObject`)
   - `env` with native `valueFrom.secretKeyRef` → Secret `paperless-pgsql-conn` (Crossplane connection Secret), keys `username`/`password` → `PAPERLESS_DBUSER`/`PAPERLESS_DBPASS`
   - `PAPERLESS_REDIS` is NOT set in values — derived in `templates/common.yaml` as `redis://<fullname>-redis:6379` so the chart is release-name-proof
   - `envFrom`: NOT set in values — injected by `templates/common.yaml` from the `secret.existingSecrets` list below
@@ -72,7 +72,7 @@ charts/paperless-ngx/
 - `service.main` → controller `main`, port 8000; `service.redis` → controller `redis`, port 6379
 - `ingress.main`: disabled by default; Traefik host + TLS wired via Argo `valuesObject`
 - `persistence`: `media` 20Gi, `data` 5Gi, `export` 10Gi — all RWO, `retain: true`, mounted at `/usr/src/paperless/{media,data,export}`
-- `secret.existingSecrets`: list of existing Secret names injected wholesale via `envFrom` (default `["paperless-secret-key", "paperless-admin", "paperless-socialaccount"]`; set to `[]` to disable). Chart does NOT create Secrets from values — no secret material in values.yaml, ever
+- `secret.existingSecrets`: list of existing Secret names injected wholesale via `envFrom` (default `[]` — disabled; site names are consumer-supplied since 0.2.0). Chart does NOT create Secrets from values — no secret material in values.yaml, ever
 - No `existingClaim` support required (fresh-volume policy)
 
 ## Code Style
