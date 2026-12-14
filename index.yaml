@@ -3,6 +3,22 @@ entries:
   browser:
   - apiVersion: v2
     appVersion: latest
+    created: "2026-12-14T04:55:30.953535301Z"
+    dependencies:
+    - name: common
+      repository: https://bjw-s-labs.github.io/helm-charts/
+      version: 5.4.0
+    description: linuxserver/chromium - a real, persistent Chromium with a CDP endpoint
+      (remote debugging) for agent/CLI automation and a Selkies web UI for human handoff
+      (logins, 2FA, captchas)
+    digest: ceb3cec319f2dfe35394cef3b1dd055f1c1c08d8a8ac711fb369912d042828b3
+    name: browser
+    type: application
+    urls:
+    - https://github.com/boaboacl/helm-charts/releases/download/browser-0.2.3/browser-0.2.3.tgz
+    version: 0.2.3
+  - apiVersion: v2
+    appVersion: latest
     created: "2026-10-25T19:15:24.503175282Z"
     dependencies:
     - name: common
@@ -67,6 +83,21 @@ entries:
     version: 0.1.0
   hermes-agent:
   - apiVersion: v2
+    appVersion: v1.0.3
+    created: "2026-12-14T04:55:31.163995906Z"
+    dependencies:
+    - name: common
+      repository: https://bjw-s-labs.github.io/helm-charts/
+      version: 5.4.0
+    description: NousResearch Hermes Agent - a containerized AI agent running as a
+      supervised gateway with a web dashboard and an OpenAI-compatible API server
+    digest: d103bb2e60c06eb3dede19df79f939ecdf9a17283fe991741c8721ddbdc90b93
+    name: hermes-agent
+    type: application
+    urls:
+    - https://github.com/boaboacl/helm-charts/releases/download/hermes-agent-1.0.0/hermes-agent-1.0.0.tgz
+    version: 1.0.0
+  - apiVersion: v2
     appVersion: v2026.9.24
     created: "2026-10-13T06:24:38.177580665Z"
     dependencies:
@@ -97,6 +128,21 @@ entries:
     - https://github.com/boaboacl/helm-charts/releases/download/hermes-agent-0.1.0/hermes-agent-0.1.0.tgz
     version: 0.1.0
   paperless-ngx:
+  - apiVersion: v2
+    appVersion: 3.6.0
+    created: "2026-12-14T04:55:31.38809738Z"
+    dependencies:
+    - name: common
+      repository: https://bjw-s-labs.github.io/helm-charts/
+      version: 5.4.0
+    description: Paperless-ngx - document management system that transforms physical
+      documents into a searchable online archive, with a bundled Redis instance
+    digest: 04e07eeec89e11b7753e5f850eaeb32ce77b35d45f478111bd87585a3810908d
+    name: paperless-ngx
+    type: application
+    urls:
+    - https://github.com/boaboacl/helm-charts/releases/download/paperless-ngx-0.4.0/paperless-ngx-0.4.0.tgz
+    version: 0.4.0
   - apiVersion: v2
     appVersion: 3.3.1
     created: "2026-10-14T03:34:58.215600476Z"
@@ -157,4 +203,4 @@ entries:
     urls:
     - https://github.com/boaboacl/helm-charts/releases/download/paperless-ngx-0.1.0/paperless-ngx-0.1.0.tgz
     version: 0.1.0
-generated: "2026-10-25T19:15:24.503192047Z"
+generated: "2026-12-14T04:55:31.38813979Z"
