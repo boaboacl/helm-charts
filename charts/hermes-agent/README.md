@@ -128,7 +128,7 @@ ingress:
 
 | Key | Default | Description |
 |---|---|---|
-| `controllers.main.containers.main.image.tag` | `v2026.9.24` | Pinned upstream image tag (CalVer) |
+| `controllers.main.containers.main.image.tag` | `v1.0.3` | Pinned upstream image tag |
 | `secret.existingSecret` | `""` | Existing Secret injected as env via `envFrom` (disabled until set) |
 | `persistence.data.size` | `8Gi` | Size of the `/opt/data` PVC (all agent state) |
 | `persistence.data.retain` | `true` | Keep the PVC on uninstall |

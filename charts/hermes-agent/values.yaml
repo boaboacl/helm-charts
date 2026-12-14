@@ -7,7 +7,7 @@ controllers:
       main:
         image:
           repository: nousresearch/hermes-agent
-          tag: v2026.9.24
+          tag: v1.0.3
           pullPolicy: IfNotPresent
         # The image ENTRYPOINT is never overridden: the s6-overlay dispatcher must
         # own PID 1 for the supervised services (gateway, dashboard, profiles).

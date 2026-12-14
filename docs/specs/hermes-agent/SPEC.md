@@ -114,6 +114,8 @@ No test framework exists in this repo; keep verification lightweight and manual:
 
 **Amendment (0.2.0, 2026-10-13):** site config stripped from chart defaults per `docs/CHART_CONVENTIONS.md` — `TZ` removed (charts omit TZ entirely; consumers set it) and `secret.existingSecret` default reverted to `""` (disabled). Live deployment unchanged: byte-parity verified against the 0.1.x render, and the boaboa-iac `valuesObject` now carries the site values explicitly. Enforced by `scripts/check-charts-agnostic.sh` in CI.
 
+**Amendment (1.0.0, 2026-12-14):** image bumped to the stable `v1.0.3` release (upstream left the `vYYYY.M.D` CalVer scheme after `v2026.9.24` and moved to `v0.23.x` → `v1.0.x`). Verified against the v1.0.3 image config and source that the chart contract is unchanged: same entrypoint dispatcher, `gateway run` still exists, `HERMES_DASHBOARD`/`_HOST`, `API_SERVER_ENABLED`/`_HOST`, ports 9119/8642 and `HERMES_HOME=/opt/data` all still apply. `common` bumped 5.2.1 → 5.4.0; render parity verified. Note: consumers pinning the image tag elsewhere (boaboa-iac bootstrap initContainer and backup CronJob) must bump it too. Chart graduated to `1.0.0` to follow the app's first stable major line; the values interface is unchanged, but consumers with `targetRevision: "0.*"` must widen it to `"1.*"`.
+
 ## Open Questions
 
 (Resolved during specification — kept for the record)
