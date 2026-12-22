@@ -116,6 +116,8 @@ No test framework exists in this repo; keep verification lightweight and manual:
 
 **Amendment (1.0.0, 2026-12-14):** image bumped to the stable `v1.0.3` release (upstream left the `vYYYY.M.D` CalVer scheme after `v2026.9.24` and moved to `v0.23.x` → `v1.0.x`). Verified against the v1.0.3 image config and source that the chart contract is unchanged: same entrypoint dispatcher, `gateway run` still exists, `HERMES_DASHBOARD`/`_HOST`, `API_SERVER_ENABLED`/`_HOST`, ports 9119/8642 and `HERMES_HOME=/opt/data` all still apply. `common` bumped 5.2.1 → 5.4.0; render parity verified. Note: consumers pinning the image tag elsewhere (boaboa-iac bootstrap initContainer and backup CronJob) must bump it too. Chart graduated to `1.0.0` to follow the app's first stable major line; the values interface is unchanged, but consumers with `targetRevision: "0.*"` must widen it to `"1.*"`.
 
+**Amendment (1.0.1, 2026-12-22):** image bumped `v1.0.3` → `v1.0.8` (latest stable at time of change; fixes Hermes Desktop reporting an outdated homelab backend). Verified against the v1.0.8 image config that the contract is unchanged: same `/opt/hermes/docker/entrypoint-dispatch.sh` entrypoint, `HERMES_HOME=/opt/data`, `HERMES_WRITE_SAFE_ROOT=/opt/data`, and multi-arch amd64/arm64 images exist. No values/interface changes; consumers pinning the image tag in boaboa-iac (bootstrap initContainer and backup CronJob) must bump it too. ArgoCD tracks the published chart at `targetRevision: "1.*"` and picks up 1.0.1 automatically once chart-releaser publishes it.
+
 ## Open Questions
 
 (Resolved during specification — kept for the record)
