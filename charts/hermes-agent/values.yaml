@@ -110,3 +110,26 @@ ingress:
             service:
               identifier: main
               port: 9119
+
+# Optional nightly backup CronJob of the agent identity set (SOUL.md, memories,
+# cron, skills, profiles, config.yaml, .env, auth.json, kanban, plus
+# WAL-consistent copies of every SQLite DB) onto a hostPath directory. Uses
+# the same image as the main container (single image pin). Disabled by default
+# — enable it and set backup.hostPath (site-specific) in the consumer values:
+#
+#   backup:
+#     enabled: true
+#     hostPath: /path/on/node/for/backups
+#     timeZone: <IANA timezone, e.g. the site's local zone>
+backup:
+  enabled: false
+  # CronJob name (defaults to <fullname>-backup).
+  name: ""
+  schedule: "30 4 * * *"
+  # IANA timezone for the schedule; empty = cluster default (site-specific).
+  timeZone: ""
+  # Node directory that receives the daily archives (required when enabled).
+  # Mounted at /backups in the backup container (DirectoryOrCreate).
+  hostPath: ""
+  # Number of daily archives to keep.
+  retention: 14

@@ -118,6 +118,8 @@ No test framework exists in this repo; keep verification lightweight and manual:
 
 **Amendment (1.0.1, 2026-12-22):** image bumped `v1.0.3` → `v1.0.8` (latest stable at time of change; fixes Hermes Desktop reporting an outdated homelab backend). Verified against the v1.0.8 image config that the contract is unchanged: same `/opt/hermes/docker/entrypoint-dispatch.sh` entrypoint, `HERMES_HOME=/opt/data`, `HERMES_WRITE_SAFE_ROOT=/opt/data`, and multi-arch amd64/arm64 images exist. No values/interface changes; consumers pinning the image tag in boaboa-iac (bootstrap initContainer and backup CronJob) must bump it too. ArgoCD tracks the published chart at `targetRevision: "1.*"` and picks up 1.0.1 automatically once chart-releaser publishes it.
 
+**Amendment (1.0.2, 2026-12-22):** single image source of truth. `templates/common.yaml` fills `controllers.main.initContainers.*.image` from `controllers.main.containers.main.image` when the init container does not define its own image; consumers (boaboa-iac) remove the duplicate bootstrap image pin. Added an optional `backup` CronJob (`templates/backup-cronjob.yaml`, disabled by default; `backup.hostPath`/`schedule`/`timeZone`/`retention`/`name` by values) rendering the same main image, replacing the hand-written `cronjob-backup.yaml` in boaboa-iac. Render parity verified: all chart resources unchanged apart from chart version labels, and the rendered CronJob is identical to the previous resource. Guards: `backup.enabled` fails without `backup.hostPath` or with `retention < 1`.
+
 ## Open Questions
 
 (Resolved during specification — kept for the record)

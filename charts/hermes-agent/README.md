@@ -128,7 +128,7 @@ ingress:
 
 | Key | Default | Description |
 |---|---|---|
-| `controllers.main.containers.main.image.tag` | `v1.0.8` | Pinned upstream image tag |
+| `controllers.main.containers.main.image.tag` | `v1.0.8` | Pinned upstream image tag (single source of truth: initContainers and the optional backup CronJob inherit it) |
 | `secret.existingSecret` | `""` | Existing Secret injected as env via `envFrom` (disabled until set) |
 | `persistence.data.size` | `8Gi` | Size of the `/opt/data` PVC (all agent state) |
 | `persistence.data.retain` | `true` | Keep the PVC on uninstall |
@@ -136,8 +136,45 @@ ingress:
 | `service.main.ports.http.port` | `9119` | Dashboard |
 | `service.api.ports.http.port` | `8642` | OpenAI-compatible API |
 | `ingress.main.enabled` | `false` | Dashboard Ingress (see snippet above) |
+| `backup.enabled` | `false` | Optional nightly backup CronJob (see below) |
+| `backup.schedule` | `"30 4 * * *"` | Backup CronJob schedule |
+| `backup.timeZone` | `""` | Schedule timezone (consumer sets the site zone) |
+| `backup.hostPath` | `""` | Node directory for the archives (required when `backup.enabled`) |
+| `backup.retention` | `14` | Number of daily archives to keep |
+| `backup.name` | `""` | CronJob name override (defaults to `<fullname>-backup`) |
 
 All other options follow the [common library values](https://github.com/bjw-s-labs/helm-charts/tree/main/charts/library/common).
+
+### Init containers inherit the main image
+
+Any entry under `controllers.main.initContainers` that does not define its own
+`image` gets `controllers.main.containers.main.image` (repository, tag/digest,
+pullPolicy) at render time. Consumers therefore pin the image tag only once,
+in the chart's `values.yaml` (or a single override of the main image). An init
+container with an explicit `image.repository`/`tag`/`digest` keeps its own
+image. `backup` uses the same main image.
+
+## Backup CronJob (optional, disabled by default)
+
+`backup.enabled: true` renders a nightly `CronJob` that archives the agent
+identity set (SOUL.md, memories, cron, skills, profiles, config.yaml, .env,
+auth.json, kanban, plus WAL-consistent SQLite copies) from the `/opt/data` PVC
+onto a node `hostPath` (created with `DirectoryOrCreate`, mounted at
+`/backups`). The job runs as root and mounts the PVC read-only.
+
+```yaml
+backup:
+  enabled: true
+  hostPath: /path/on/node/for/backups   # site-specific
+  timeZone: <IANA timezone>             # site-specific
+  schedule: "30 4 * * *"                # optional
+  retention: 14                         # optional
+```
+
+`backup.enabled` fails rendering if `backup.hostPath` is empty or `retention < 1`.
+The backup container image is derived from the main container image, so a
+tag bump needs no second pin. Manual run:
+`kubectl create job --from=cronjob/<cronjob-name> -n <namespace> <name>-now`.
 
 ## Constraints
 
@@ -145,7 +182,7 @@ All other options follow the [common library values](https://github.com/bjw-s-la
 - **Never share `/opt/data`** between two hermes deployments.
 - **Do not override the container command/entrypoint** — the s6-overlay dispatcher must own PID 1 for supervised services (gateway, dashboard, per-profile gateways).
 - The pod starts as root (`runAsUser: 0`) so the image's stage2 init can fix volume ownership; s6 then drops everything to the `hermes` user (UID 10000).
-- Upgrades: bump the image tag and `helm upgrade`; the image runs config migrations on boot. PVC is retained.
+- Upgrades: bump the image tag in the chart and release; the image runs config migrations on boot. PVC is retained. Do not pin the image again in consumer values (init containers and the backup CronJob inherit it). With ArgoCD, a manual sync of a child app must wait for the parent app-of-apps to apply the updated Application CR; otherwise the child can sync the old `valuesObject` against the new chart.
 
 ## Managing the agent
 
