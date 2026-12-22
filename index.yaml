@@ -84,6 +84,21 @@ entries:
   hermes-agent:
   - apiVersion: v2
     appVersion: v1.0.8
+    created: "2026-12-22T21:52:01.159170684Z"
+    dependencies:
+    - name: common
+      repository: https://bjw-s-labs.github.io/helm-charts/
+      version: 5.4.0
+    description: NousResearch Hermes Agent - a containerized AI agent running as a
+      supervised gateway with a web dashboard and an OpenAI-compatible API server
+    digest: 31536593dc99ef61cb336d9dd0db65aa9c120294cc07fa16b939348c92a3ed64
+    name: hermes-agent
+    type: application
+    urls:
+    - https://github.com/boaboacl/helm-charts/releases/download/hermes-agent-1.0.2/hermes-agent-1.0.2.tgz
+    version: 1.0.2
+  - apiVersion: v2
+    appVersion: v1.0.8
     created: "2026-12-22T21:38:12.877323326Z"
     dependencies:
     - name: common
@@ -218,4 +233,4 @@ entries:
     urls:
     - https://github.com/boaboacl/helm-charts/releases/download/paperless-ngx-0.1.0/paperless-ngx-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-22T21:38:12.877347752Z"
+generated: "2026-12-22T21:52:01.159191281Z"
