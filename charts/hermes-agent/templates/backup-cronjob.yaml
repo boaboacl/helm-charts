@@ -1,0 +1,125 @@
+{{- if .Values.backup.enabled }}
+{{- include "bjw-s.common.loader.init" . }}
+{{- $backup := .Values.backup }}
+{{- $mainImage := dig "controllers" "main" "containers" "main" "image" dict .Values }}
+{{- if not $mainImage.repository }}
+  {{- fail "backup.enabled requires controllers.main.containers.main.image.repository" }}
+{{- end }}
+{{- if not (or $mainImage.tag $mainImage.digest) }}
+  {{- fail "backup.enabled requires controllers.main.containers.main.image.tag or .digest" }}
+{{- end }}
+{{- if not $backup.hostPath }}
+  {{- fail "backup.enabled requires backup.hostPath (directory on the node for the archives)" }}
+{{- end }}
+{{- $retention := int $backup.retention }}
+{{- if lt $retention 1 }}
+  {{- fail (printf "backup.retention must be >= 1 (got %d)" $retention) }}
+{{- end }}
+{{- $fullname := include "bjw-s.common.lib.chart.names.fullname" . }}
+{{- $name := default (printf "%s-backup" $fullname) $backup.name }}
+{{- $image := include "bjw-s.common.lib.imageSpecificationToImage" (dict "rootContext" . "imageSpec" $mainImage) | trim }}
+{{- $claimName := dig "persistence" "data" "existingClaim" "" .Values | default $fullname }}
+# Nightly backup of the hermes-agent identity set (agent identity + app
+# config + credentials + state DBs) off the PVC onto a hostPath destination
+# (ideally a different disk than the PVC). Makes the "PVC is disposable"
+# posture honest: git reconstructs toolchain/wiring, this reconstructs the agent.
+#
+# Sqlite DBs are copied through python's backup API (WAL-consistent) into a
+# staging dir and tarred from there — never tarring live -wal/-shm files.
+# Excluded on purpose: dev/ (repo clone — git is its backup), .kube (contains
+# the SA token; bootstrap regenerates it), logs/, caches, *.lock files.
+#
+# Runs as root: the identity files are 0600 hermes-owned and the hostPath
+# destination is created root-owned by the kubelet (DirectoryOrCreate).
+# Mount is scoped to the backup dir only.
+#
+# Retention: {{ $retention }} daily archives. Offsite copy is out of scope for
+# this chart.
+# Manual run: kubectl create job --from=cronjob/{{ $name }} -n {{ .Release.Namespace }} {{ $name }}-now
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ $name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/part-of: {{ .Chart.Name }}
+spec:
+  schedule: {{ default "30 4 * * *" $backup.schedule | quote }}
+  {{- with $backup.timeZone }}
+  timeZone: {{ . }}
+  {{- end }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: backup
+              # Rendered from controllers.main.containers.main.image (same source
+              # of truth as the app and its initContainers).
+              image: {{ $image }}
+              imagePullPolicy: {{ default "IfNotPresent" $mainImage.pullPolicy }}
+              securityContext:
+                runAsUser: 0
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -eu
+                  TS=$(date +%Y%m%d-%H%M%S)
+                  STAGE=/tmp/hermes-backup
+                  DEST=/backups
+                  rm -rf "$STAGE" && mkdir -p "$STAGE/db"
+                  # WAL-consistent copies of every live sqlite DB. The PVC is
+                  # mounted read-only and a WAL db needs to create its -shm
+                  # file on open, so first copy db+-wal+-shm to writable
+                  # staging (a torn copy recovers exactly like a crash when
+                  # opened), then run the backup API on the staged copy.
+                  python3 - <<'EOF'
+                  import glob, os, shutil, sqlite3, sys
+                  os.makedirs('/tmp/hermes-backup/raw', exist_ok=True)
+                  ok = 0
+                  for db in sorted(glob.glob('/opt/data/*.db')):
+                      name = os.path.basename(db)
+                      try:
+                          for f in [db, db + '-wal', db + '-shm']:
+                              if os.path.exists(f):
+                                  shutil.copy2(f, '/tmp/hermes-backup/raw/')
+                          src = sqlite3.connect(f'/tmp/hermes-backup/raw/{name}')
+                          dst = sqlite3.connect(f'/tmp/hermes-backup/db/{name}')
+                          src.backup(dst)
+                          dst.close(); src.close()
+                          ok += 1
+                          print(f'[backup] db consistent copy: {name}')
+                      except Exception as exc:
+                          print(f'[backup] WARN: {name} skipped: {exc}', file=sys.stderr)
+                  print(f'[backup] sqlite dbs copied: {ok}')
+                  EOF
+                  tar --ignore-failed-read -czf "$DEST/hermes-agent-$TS.tar.gz" \
+                    -C /opt/data \
+                    SOUL.md memories cron skills profiles config.yaml .env auth.json \
+                    gateway_state.json kanban \
+                    -C "$STAGE" db
+                  # Retention: keep the newest {{ $retention }} archives.
+                  ls -1t "$DEST"/hermes-agent-*.tar.gz | tail -n +{{ add $retention 1 }} | xargs -r rm -f
+                  echo "[backup] wrote hermes-agent-$TS.tar.gz:"
+                  ls -lh "$DEST"/hermes-agent-*.tar.gz | tail -3
+              volumeMounts:
+                - name: data
+                  mountPath: /opt/data
+                  readOnly: true
+                - name: backups
+                  mountPath: /backups
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: {{ $claimName }}
+            - name: backups
+              hostPath:
+                path: {{ $backup.hostPath }}
+                type: DirectoryOrCreate
+{{- end }}
