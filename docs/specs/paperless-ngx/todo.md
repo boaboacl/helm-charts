@@ -52,7 +52,7 @@
 
 ## Task 4: README + full verification pass
 
-**Description:** Write `charts/paperless-ngx/README.md`: purpose, secret contract (three SealedSecrets + Crossplane connection Secret, all created out-of-band — boaboa-iac owns them), ports table, env vars summary, migration notes (fresh-volume cutover, old PVCs survive `Delete=false`, `paperless-oidc` SealedSecret noted as unconsumed), ingress snippet in the hermes style. Run the full verification matrix from the spec's Testing Strategy.
+**Description:** Write `charts/paperless-ngx/README.md`: purpose, secret contract (three SealedSecrets + Crossplane connection Secret, all created out-of-band — boaboa-iac owns them), ports table, env vars summary, migration notes (fresh-volume cutover, old PVCs survive `Delete=false`, `paperless-oidc` SealedSecret noted as unconsumed), ingress snippet in the sibling-chart style. Run the full verification matrix from the spec's Testing Strategy.
 
 **Acceptance criteria:**
 - [x] `helm lint` clean

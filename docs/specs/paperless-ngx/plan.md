@@ -4,7 +4,7 @@ Approved plan from the 2026-10-13 planning session (user confirmed all four deci
 
 ## Approach
 
-Port the raw paperless-ngx manifests from boaboa-iac into a self-contained chart following the `hermes-agent` convention (bjw-s-labs common 5.2.1, minimal templates, guard, README), then refactor the boaboa-iac Argo Application to a two-source app-of-apps pointing at the published chart.
+Port the raw paperless-ngx manifests from boaboa-iac into a self-contained chart following the repo's chart conventions (bjw-s-labs common 5.2.1, minimal templates, guard, README), then refactor the boaboa-iac Argo Application to a two-source app-of-apps pointing at the published chart.
 
 ## Implementation order
 
