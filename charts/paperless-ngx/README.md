@@ -2,7 +2,7 @@
 
 Deploys [Paperless-ngx](https://docs.paperless-ngx.com/) — the document management system that indexes, OCRs, and archives scanned documents — as a single stateful deployment plus a bundled bare Redis (task queue broker). Defaults to SQLite; an external database, SSO, and all site config are wired via consumer values.
 
-Built on the [bjw-s common library](https://github.com/bjw-s-labs/helm-charts) (v5.x), same convention as `charts/hermes-agent`.
+Built on the [bjw-s common library](https://github.com/bjw-s-labs/helm-charts) (v5.x).
 
 ## Requirements
 

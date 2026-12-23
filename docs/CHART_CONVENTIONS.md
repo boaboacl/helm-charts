@@ -13,8 +13,8 @@ chart defaults describe the *application*, never the *site*.
 - Pinned container images, container ports, probes
 - Volume mount paths and default sizes
 - Default resource requests/limits (sane app-generic sizing)
-- Image-specific securityContext requirements (e.g. hermes-agent boots as
-  root so s6-overlay stage2 can fix volume ownership, then drops to UID 10000)
+- Image-specific securityContext requirements (e.g. an image boots as root so
+  its entrypoint can fix volume ownership, then drops to an unprivileged UID)
 - Feature toggles, disabled by default (ingress, metrics, sidecars)
 - Env derived from chart-internal values or the release fullname (e.g.
   `PAPERLESS_REDIS` → `redis://<fullname>-redis:6379`; TrueCharts derives
