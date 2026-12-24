@@ -157,6 +157,22 @@ entries:
     urls:
     - https://github.com/boaboacl/helm-charts/releases/download/hermes-agent-0.1.0/hermes-agent-0.1.0.tgz
     version: 0.1.0
+  multica-runtime:
+  - apiVersion: v2
+    appVersion: 0.17.3
+    created: "2026-12-24T19:01:10.00155568Z"
+    dependencies:
+    - name: common
+      repository: https://bjw-s-labs.github.io/helm-charts/
+      version: 5.4.0
+    description: Always-on Multica agent runtime (Multica CLI + OpenCode + mise) with
+      persistent workspace, secret mounts and git authentication
+    digest: 8d1a4e43be980bb4f10418d063e0cd43f64bb2bfa8540b3d1c293c993d3c5b56
+    name: multica-runtime
+    type: application
+    urls:
+    - https://github.com/boaboacl/helm-charts/releases/download/multica-runtime-0.1.0/multica-runtime-0.1.0.tgz
+    version: 0.1.0
   paperless-ngx:
   - apiVersion: v2
     appVersion: 3.6.0
@@ -233,4 +249,4 @@ entries:
     urls:
     - https://github.com/boaboacl/helm-charts/releases/download/paperless-ngx-0.1.0/paperless-ngx-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-22T21:52:01.159191281Z"
+generated: "2026-12-24T19:01:10.236908895Z"
