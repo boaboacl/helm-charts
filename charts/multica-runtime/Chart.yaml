@@ -1,0 +1,20 @@
+apiVersion: v2
+name: multica-runtime
+description: Always-on Multica agent runtime (Multica CLI + OpenCode + mise) with persistent workspace, secret mounts and git authentication
+
+type: application
+
+# Chart version: bump on every chart/template change.
+version: 0.1.0
+
+# Multica server release this runtime image is built for.
+appVersion: "0.17.3"
+
+dependencies:
+  - name: common
+    version: 5.4.0
+    repository: https://bjw-s-labs.github.io/helm-charts/
+    condition: ""
+    alias: ""
+    tags: []
+    import-values: []

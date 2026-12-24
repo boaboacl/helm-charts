@@ -1,0 +1,27 @@
+{{- $main := get (.Values.controllers | default dict) "main" | default dict }}
+{{- $replicas := get $main "replicas" | default 1 | int }}
+{{- if gt $replicas 1 }}
+{{- fail (printf "multica-runtime supports exactly 1 replica (got %d): the daemon profile, repo cache and OpenCode credential store live on a single RWO volume. Refusing to render." $replicas) }}
+{{- end }}
+
+{{- $secretValues := get .Values "secret" | default dict }}
+{{- $tokenSecret := get $secretValues "multicaToken" | default dict }}
+{{- $opencodeSecret := get $secretValues "opencodeAuth" | default dict }}
+{{- if not (get $tokenSecret "existingSecret" | default "") }}
+{{- fail "secret.multicaToken.existingSecret is required (Secret with the workspace-scoped Multica PAT, key token by default)" }}
+{{- end }}
+{{- if not (get $opencodeSecret "existingSecret" | default "") }}
+{{- fail "secret.opencodeAuth.existingSecret is required (Secret with the OpenCode DeepSeek credential export, key opencode-auth.json by default)" }}
+{{- end }}
+
+{{- $container := get ($main.containers | default dict) "main" | default dict }}
+{{- $image := get $container "image" | default dict }}
+{{- if not (get $image "repository" | default "") }}
+{{- fail "controllers.main.containers.main.image.repository is required" }}
+{{- end }}
+{{- $env := get $container "env" | default dict }}
+{{- range $key := list "MULTICA_SERVER_URL" "MULTICA_WORKSPACE_SLUG" }}
+{{- if not (get $env $key | default "") }}
+{{- fail (printf "controllers.main.containers.main.env.%s is required" $key) }}
+{{- end }}
+{{- end }}

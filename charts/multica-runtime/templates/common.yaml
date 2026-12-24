@@ -1,0 +1,36 @@
+{{- /* Initialize the common library first so library helpers (fullname, etc.)
+resolve against merged dependency defaults. */ -}}
+{{- include "bjw-s.common.loader.init" . }}
+
+{{- /*
+Mount the two runtime secret files supplied by the consumer. The chart never
+creates Secrets from values; names are consumer configuration and the
+SealedSecrets live in the consuming repository.
+*/ -}}
+{{- $secretValues := get .Values "secret" | default dict }}
+{{- $tokenSecret := get $secretValues "multicaToken" | default dict }}
+{{- $opencodeSecret := get $secretValues "opencodeAuth" | default dict }}
+{{- $tokenName := get $tokenSecret "existingSecret" | default "" }}
+{{- $opencodeName := get $opencodeSecret "existingSecret" | default "" }}
+{{- if $tokenName }}
+  {{- $tokenPersistence := dict
+        "enabled" true
+        "type" "secret"
+        "name" $tokenName
+        "defaultMode" 288
+        "items" (list (dict "key" (get $tokenSecret "key" | default "token") "path" "multica-pat"))
+        "globalMounts" (list (dict "path" "/run/secrets/multica-pat" "subPath" "multica-pat" "readOnly" true)) }}
+  {{- $_ := set .Values.persistence "multica-pat" $tokenPersistence }}
+{{- end }}
+{{- if $opencodeName }}
+  {{- $opencodePersistence := dict
+        "enabled" true
+        "type" "secret"
+        "name" $opencodeName
+        "defaultMode" 288
+        "items" (list (dict "key" (get $opencodeSecret "key" | default "opencode-auth.json") "path" "opencode-auth.json"))
+        "globalMounts" (list (dict "path" "/run/secrets/opencode-auth.json" "subPath" "opencode-auth.json" "readOnly" true)) }}
+  {{- $_ := set .Values.persistence "opencode-auth" $opencodePersistence }}
+{{- end }}
+
+{{- include "bjw-s.common.loader.generate" . }}
