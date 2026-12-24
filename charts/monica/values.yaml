@@ -11,6 +11,12 @@ controllers:
           tag: 6.0.0-preview.3-apache
           pullPolicy: IfNotPresent
         env: {}
+        # The image runs Apache as www-data; allow binding the privileged
+        # port 80 without running the container as root.
+        securityContext:
+          capabilities:
+            add:
+              - NET_BIND_SERVICE
         ports:
           - name: http
             containerPort: 80
