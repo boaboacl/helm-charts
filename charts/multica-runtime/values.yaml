@@ -1,0 +1,80 @@
+controllers:
+  main:
+    type: deployment
+    # RWO data volume: a second pod would conflict with the daemon profile and
+    # the OpenCode credential store.
+    strategy: Recreate
+    replicas: 1
+    containers:
+      main:
+        image:
+          # Consumer supplies the runtime image repository and a pinned digest.
+          repository: ""
+          tag: latest
+          pullPolicy: IfNotPresent
+        env:
+          HOME: /home/runtime
+          MULTICA_PROFILE: homelab
+          MULTICA_MAX_CONCURRENT_TASKS: "6"
+          MULTICA_WORKSPACES_ROOT: /home/runtime/multica_workspaces
+          # Consumer-supplied runtime settings:
+          # MULTICA_SERVER_URL: https://multica.example.org
+          # MULTICA_WORKSPACE_SLUG: my-workspace
+          # MULTICA_DEVICE_NAME: my-host
+          # MULTICA_RUNTIME_NAME: my-host
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: "2"
+            memory: 4Gi
+
+# Container has no listening port; the daemon only needs outbound access.
+defaultPodOptions:
+  automountServiceAccountToken: false
+  securityContext:
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+
+# Secret names are consumer configuration; the chart never creates Secrets.
+secret:
+  multicaToken:
+    existingSecret: ""
+    key: token
+  opencodeAuth:
+    existingSecret: ""
+    key: opencode-auth.json
+
+persistence:
+  # Persistent Multica profile, workspace repo cache, OpenCode credentials and
+  # per-project mise toolchains.
+  data:
+    enabled: true
+    type: persistentVolumeClaim
+    retain: true
+    accessMode: ReadWriteOnce
+    size: 10Gi
+    globalMounts:
+      - path: /home/runtime
+
+# Optional native NetworkPolicy rules. Disabled by default; consumers supply
+# site-specific DNS, Multica and egress rules via valuesObject.
+networkpolicies: {}
+  # main:
+  #   enabled: true
+  #   type: native
+  #   policyTypes:
+  #     - Ingress
+  #     - Egress
+  #   rules:
+  #     ingress: []
+  #     egress: []
