@@ -173,6 +173,22 @@ entries:
     urls:
     - https://github.com/boaboacl/helm-charts/releases/download/multica-runtime-0.1.0/multica-runtime-0.1.0.tgz
     version: 0.1.0
+  music-assistant:
+  - apiVersion: v2
+    appVersion: 2.11.1
+    created: "2026-12-24T21:24:55.476582288Z"
+    dependencies:
+    - name: common
+      repository: https://bjw-s-labs.github.io/helm-charts/
+      version: 5.4.0
+    description: Music Assistant server - single-pod music server with persistent
+      data and an optional loopback YouTube Music PO token sidecar
+    digest: 6c4c35607d6aa646213cdcc5b38df45d1ef2b87cad39c379858746c50a5beff7
+    name: music-assistant
+    type: application
+    urls:
+    - https://github.com/boaboacl/helm-charts/releases/download/music-assistant-0.1.0/music-assistant-0.1.0.tgz
+    version: 0.1.0
   paperless-ngx:
   - apiVersion: v2
     appVersion: 3.6.0
@@ -249,4 +265,4 @@ entries:
     urls:
     - https://github.com/boaboacl/helm-charts/releases/download/paperless-ngx-0.1.0/paperless-ngx-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-24T19:01:10.236908895Z"
+generated: "2026-12-24T21:24:55.476611462Z"
