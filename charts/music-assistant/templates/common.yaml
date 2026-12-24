@@ -1,0 +1,15 @@
+{{- /* Initialize the common library first so library helpers (fullname, etc.)
+resolve against merged dependency defaults. */ -}}
+{{- include "bjw-s.common.loader.init" . }}
+
+{{- /*
+Inject the optional YouTube Music PO token sidecar only when enabled. The
+container is bound to loopback in values; the chart adds no site config.
+*/ -}}
+{{- $pot := get .Values "ytmusicPot" | default dict }}
+{{- if (get $pot "enabled") }}
+{{- $sidecar := omit $pot "enabled" }}
+{{- $_ := set .Values.controllers.main.containers "ytmusic-pot" $sidecar }}
+{{- end }}
+
+{{- include "bjw-s.common.loader.generate" . }}
