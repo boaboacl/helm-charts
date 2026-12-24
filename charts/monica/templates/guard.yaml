@@ -1,0 +1,15 @@
+{{- $controllers := get .Values "controllers" | default dict }}
+{{- range $name := list "main" "queue" "cron" }}
+  {{- $controller := get $controllers $name | default dict }}
+  {{- $replicas := get $controller "replicas" | default 1 | int }}
+  {{- if gt $replicas 1 }}
+{{- fail (printf "monica supports exactly 1 replica for controller %s (got %d): the storage volume is ReadWriteOnce and shared by main, queue and cron. Refusing to render." $name $replicas) }}
+  {{- end }}
+{{- end }}
+{{- $main := get $controllers "main" | default dict }}
+{{- $mainContainers := get $main "containers" | default dict }}
+{{- $mainContainer := get $mainContainers "main" | default dict }}
+{{- $image := get $mainContainer "image" | default dict }}
+{{- if not (get $image "repository" | default "") }}
+{{- fail "controllers.main.containers.main.image.repository is required" }}
+{{- end }}

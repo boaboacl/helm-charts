@@ -1,0 +1,68 @@
+{{- /* Initialize the common library first so library helpers (fullname, etc.)
+resolve against merged dependency defaults. */ -}}
+{{- include "bjw-s.common.loader.init" . }}
+
+{{- $fullname := include "bjw-s.common.lib.chart.names.fullname" . }}
+
+{{- /*
+All components run the same image. Copy the main image (including any
+consumer-supplied digest) to queue and cron so they cannot drift.
+*/ -}}
+{{- $mainImage := get (get (get (.Values.controllers | default dict) "main" | default dict) "containers" | default dict) "main" | default dict }}
+{{- $mainImage = get $mainImage "image" | default dict }}
+{{- range $controllerName := list "queue" "cron" }}
+  {{- $controller := get $.Values.controllers $controllerName | default dict }}
+  {{- $containers := get $controller "containers" | default dict }}
+  {{- $container := get $containers $controllerName | default dict }}
+  {{- $_ := set $container "image" (deepCopy $mainImage) }}
+{{- end }}
+
+{{- /*
+Apply sharedEnv to every container, and inject existingSecrets as envFrom.
+The chart never creates Secrets from values.
+*/ -}}
+{{- $sharedEnv := get .Values "sharedEnv" | default dict }}
+{{- $secretValues := get .Values "secret" | default dict }}
+{{- $existingSecrets := without (get $secretValues "existingSecrets" | default list) "" }}
+{{- range $controllerName, $controller := .Values.controllers }}
+  {{- range $containerName, $container := (get $controller "containers" | default dict) }}
+    {{- if $sharedEnv }}
+      {{- $env := get $container "env" | default dict }}
+      {{- $_ := mergeOverwrite $env (deepCopy $sharedEnv) }}
+      {{- $_ := set $container "env" $env }}
+    {{- end }}
+    {{- if $existingSecrets }}
+      {{- $envFrom := get $container "envFrom" | default list }}
+      {{- range $secretName := $existingSecrets }}
+        {{- $envFrom = append $envFrom (dict "secretRef" (dict "name" $secretName)) }}
+      {{- end }}
+      {{- $_ := set $container "envFrom" $envFrom }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+{{- /*
+The queue and cron containers depend on migrations the main container runs on
+startup. Wait for the main Service /up endpoint before starting them.
+*/ -}}
+{{- $waitScript := printf "until php -r 'exit((int) ! @file_get_contents(\"http://%s/up\"));' 2>/dev/null; do sleep 2; done" $fullname }}
+{{- range $controllerName := list "queue" "cron" }}
+  {{- $controller := get $.Values.controllers $controllerName | default dict }}
+  {{- if $controller }}
+    {{- $containers := get $controller "containers" | default dict }}
+    {{- $container := get $containers $controllerName | default dict }}
+    {{- $initContainers := get $controller "initContainers" | default dict }}
+    {{- if not (hasKey $initContainers "wait-for-app") }}
+      {{- $image := deepCopy (get $container "image" | default dict) }}
+      {{- $wait := dict
+        "image" $image
+        "command" (list "sh" "-c" $waitScript)
+        "resources" (dict "requests" (dict "cpu" "10m" "memory" "32Mi") "limits" (dict "memory" "128Mi"))
+      }}
+      {{- $_ := set $initContainers "wait-for-app" $wait }}
+      {{- $_ := set $controller "initContainers" $initContainers }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+{{- include "bjw-s.common.loader.generate" . }}

@@ -1,0 +1,134 @@
+controllers:
+  main:
+    type: deployment
+    # RWO storage: a rolling two-pod overlap would conflict on the claim.
+    strategy: Recreate
+    replicas: 1
+    containers:
+      main:
+        image:
+          repository: ghcr.io/monicahq/monica
+          tag: 6.0.0-preview.3-apache
+          pullPolicy: IfNotPresent
+        env: {}
+        ports:
+          - name: http
+            containerPort: 80
+            protocol: TCP
+        probes:
+          # First boot runs migrations and setup against the database.
+          startup:
+            enabled: true
+            type: HTTP
+            path: /up
+            port: 80
+            spec:
+              initialDelaySeconds: 10
+              periodSeconds: 10
+              failureThreshold: 30
+          readiness:
+            enabled: true
+            type: HTTP
+            path: /up
+            port: 80
+            spec:
+              periodSeconds: 10
+              timeoutSeconds: 5
+          liveness:
+            enabled: true
+            type: HTTP
+            path: /up
+            port: 80
+            spec:
+              periodSeconds: 30
+              timeoutSeconds: 5
+              failureThreshold: 5
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+
+  queue:
+    type: deployment
+    strategy: Recreate
+    replicas: 1
+    containers:
+      queue:
+        # Image is copied from controllers.main.containers.main.image.
+        args:
+          - queue.sh
+        env: {}
+        resources:
+          requests:
+            cpu: 25m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+
+  cron:
+    type: deployment
+    strategy: Recreate
+    replicas: 1
+    containers:
+      cron:
+        # Image is copied from controllers.main.containers.main.image.
+        args:
+          - cron.sh
+        env: {}
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+
+# Environment variables applied to every container (main, queue and cron).
+# Deployment-specific settings (APP_URL, APP_KEY, database, SMTP, OIDC, TZ)
+# belong in consumer values, not here.
+sharedEnv: {}
+
+# Names of existing Secrets injected wholesale as env vars via envFrom into
+# every container. Disabled by default; the chart never creates Secrets.
+secret:
+  existingSecrets: []
+
+service:
+  # Web UI / API / MCP
+  main:
+    controller: main
+    ports:
+      http:
+        enabled: true
+        port: 80
+        targetPort: http
+        protocol: TCP
+        primary: true
+
+persistence:
+  # Application storage: uploaded files, generated keys and local state.
+  # Shared by main, queue and cron; `suffix: storage` keeps the PVC name
+  # <fullname>-storage stable when consumers add other persistence items.
+  storage:
+    enabled: true
+    type: persistentVolumeClaim
+    retain: true
+    accessMode: ReadWriteOnce
+    size: 5Gi
+    suffix: storage
+    advancedMounts:
+      main:
+        main:
+          - path: /var/www/html/storage
+      queue:
+        queue:
+          - path: /var/www/html/storage
+      cron:
+        cron:
+          - path: /var/www/html/storage
+
+ingress:
+  # Disabled by default; enable and configure host/TLS in consumer values.
+  main:
+    enabled: false
