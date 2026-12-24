@@ -157,6 +157,22 @@ entries:
     urls:
     - https://github.com/boaboacl/helm-charts/releases/download/hermes-agent-0.1.0/hermes-agent-0.1.0.tgz
     version: 0.1.0
+  monica:
+  - apiVersion: v2
+    appVersion: 6.0.0-preview.3
+    created: "2026-12-24T23:52:57.365903132Z"
+    dependencies:
+    - name: common
+      repository: https://bjw-s-labs.github.io/helm-charts/
+      version: 5.4.0
+    description: Monica - personal CRM and database, with web app, queue worker and
+      scheduler
+    digest: a042c9f92c36f6f595d2a79d0e73f22a211873ea5d8e0ac9f4c788ec76ad3c20
+    name: monica
+    type: application
+    urls:
+    - https://github.com/boaboacl/helm-charts/releases/download/monica-0.1.0/monica-0.1.0.tgz
+    version: 0.1.0
   multica-runtime:
   - apiVersion: v2
     appVersion: 0.17.3
@@ -265,4 +281,4 @@ entries:
     urls:
     - https://github.com/boaboacl/helm-charts/releases/download/paperless-ngx-0.1.0/paperless-ngx-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-24T21:24:55.476611462Z"
+generated: "2026-12-24T23:52:57.36592157Z"
