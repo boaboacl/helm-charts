@@ -1,0 +1,136 @@
+controllers:
+  main:
+    type: deployment
+    # RWO data volume: a rolling two-pod overlap would conflict on the claim.
+    strategy: Recreate
+    replicas: 1
+    containers:
+      main:
+        nameOverride: music-assistant
+        image:
+          repository: ghcr.io/music-assistant/server
+          tag: 2.11.1
+          pullPolicy: IfNotPresent
+        # Site-agnostic defaults only. Deployment-specific settings (TZ,
+        # hostNetwork/dnsPolicy, etc.) are consumer-supplied — see
+        # docs/CHART_CONVENTIONS.md and the README consumer example.
+        env:
+          LOG_LEVEL: info
+        ports:
+          - name: http
+            containerPort: 8095
+            protocol: TCP
+        probes:
+          readiness:
+            enabled: true
+            type: HTTP
+            path: /
+            port: 8095
+            spec:
+              initialDelaySeconds: 20
+              periodSeconds: 10
+              timeoutSeconds: 5
+          liveness:
+            enabled: true
+            type: HTTP
+            path: /
+            port: 8095
+            spec:
+              initialDelaySeconds: 60
+              periodSeconds: 30
+              timeoutSeconds: 5
+              failureThreshold: 5
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            memory: 4Gi
+
+# Optional proof-of-origin token provider sidecar for Music Assistant's
+# YouTube Music source. Disabled by default. When enabled it listens only on
+# loopback 127.0.0.1:4416 inside the pod (Music Assistant's default PO token
+# server URL) and uses exec probes because kubelet tcpSocket probes dial the
+# pod IP rather than loopback.
+ytmusicPot:
+  enabled: false
+  image:
+    repository: docker.io/brainicism/bgutil-ytdlp-pot-provider
+    tag: 2.0.2-node
+    pullPolicy: IfNotPresent
+  args:
+    - --host
+    - 127.0.0.1
+  probes:
+    readiness:
+      enabled: true
+      type: COMMAND
+      command:
+        - node
+        - -e
+        - "require('net').connect(4416,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"
+      spec:
+        initialDelaySeconds: 5
+        periodSeconds: 10
+    liveness:
+      enabled: true
+      type: COMMAND
+      command:
+        - node
+        - -e
+        - "require('net').connect(4416,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"
+      spec:
+        initialDelaySeconds: 20
+        periodSeconds: 30
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+service:
+  # Music Assistant web UI / API
+  main:
+    controller: main
+    ports:
+      http:
+        enabled: true
+        port: 8095
+        targetPort: http
+        protocol: TCP
+        primary: true
+
+persistence:
+  # Music Assistant configuration, auth database, provider settings and caches.
+  # `suffix: data` keeps the PVC name stable as <fullname>-data even when the
+  # consumer adds another persistence item (e.g. a local music library).
+  data:
+    enabled: true
+    type: persistentVolumeClaim
+    retain: true
+    accessMode: ReadWriteOnce
+    size: 10Gi
+    suffix: data
+    # Mount only into the Music Assistant container so the optional sidecar
+    # never receives the application data volume.
+    advancedMounts:
+      main:
+        main:
+          - path: /data
+  # Optional read-only local library mount (consumer-supplied example):
+  # music:
+  #   enabled: true
+  #   type: hostPath
+  #   hostPath: /path/to/music
+  #   hostPathType: Directory
+  #   advancedMounts:
+  #     main:
+  #       main:
+  #         - path: /media/music
+  #           readOnly: true
+
+ingress:
+  # Disabled by default — enable and supply host/TLS in consumer values.
+  main:
+    enabled: false
