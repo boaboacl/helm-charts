@@ -11,15 +11,9 @@ controllers:
           tag: 6.0.0-preview.3-apache
           pullPolicy: IfNotPresent
         env: {}
-        # The image runs Apache as www-data; allow binding the privileged
-        # port 80 without running the container as root.
-        securityContext:
-          capabilities:
-            add:
-              - NET_BIND_SERVICE
         ports:
           - name: http
-            containerPort: 80
+            containerPort: 8080
             protocol: TCP
         probes:
           # First boot runs migrations and setup against the database.
@@ -27,7 +21,7 @@ controllers:
             enabled: true
             type: HTTP
             path: /up
-            port: 80
+            port: 8080
             spec:
               initialDelaySeconds: 10
               periodSeconds: 10
@@ -36,7 +30,7 @@ controllers:
             enabled: true
             type: HTTP
             path: /up
-            port: 80
+            port: 8080
             spec:
               periodSeconds: 10
               timeoutSeconds: 5
@@ -44,7 +38,7 @@ controllers:
             enabled: true
             type: HTTP
             path: /up
-            port: 80
+            port: 8080
             spec:
               periodSeconds: 30
               timeoutSeconds: 5
@@ -90,6 +84,21 @@ controllers:
           limits:
             memory: 256Mi
 
+# Apache listens on the unprivileged port 8080 because the image runs as
+# www-data. The Service still exposes port 80 and targets the named http port.
+configMaps:
+  apache:
+    data:
+      ports.conf: |
+        Listen 8080
+      vhost.conf: |
+        <VirtualHost *:8080>
+            ServerAdmin webmaster@localhost
+            DocumentRoot /var/www/html/public
+            ErrorLog ${APACHE_LOG_DIR}/error.log
+            CustomLog ${APACHE_LOG_DIR}/access.log combined
+        </VirtualHost>
+
 # Environment variables applied to every container (main, queue and cron).
 # Deployment-specific settings (APP_URL, APP_KEY, database, SMTP, OIDC, TZ)
 # belong in consumer values, not here.
@@ -113,6 +122,35 @@ service:
         primary: true
 
 persistence:
+  # Apache port/vhost overrides for the unprivileged port 8080.
+  apache-ports:
+    enabled: true
+    type: configMap
+    identifier: apache
+    defaultMode: 0444
+    items:
+      - key: ports.conf
+        path: ports.conf
+    advancedMounts:
+      main:
+        main:
+          - path: /etc/apache2/ports.conf
+            subPath: ports.conf
+            readOnly: true
+  apache-vhost:
+    enabled: true
+    type: configMap
+    identifier: apache
+    defaultMode: 0444
+    items:
+      - key: vhost.conf
+        path: vhost.conf
+    advancedMounts:
+      main:
+        main:
+          - path: /etc/apache2/sites-available/000-default.conf
+            subPath: vhost.conf
+            readOnly: true
   # Application storage: uploaded files, generated keys and local state.
   # Shared by main, queue and cron; `suffix: storage` keeps the PVC name
   # <fullname>-storage stable when consumers add other persistence items.

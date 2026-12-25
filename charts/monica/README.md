@@ -25,6 +25,12 @@ consumer-supplied, per [docs/CHART_CONVENTIONS.md](../../docs/CHART_CONVENTIONS.
 | `queue` | `queue` | `queue.sh` | Background jobs, emails |
 | `cron` | `cron` | `cron.sh` | Scheduled work, reminders |
 
+The image runs Apache as `www-data`. Kubernetes does not grant non-root
+processes the low ports like Docker does, so the chart mounts an Apache
+`ports.conf`/vhost override from a ConfigMap: Apache listens on unprivileged
+port `8080`, while the Service stays on port `80` and targets the named `http`
+port. The queue and cron probes also talk to the Service on port 80.
+
 The queue and cron pods run a `wait-for-app` init container that calls the
 main Service `/up` endpoint before starting. All three controllers use
 `Recreate` and a single replica because they share one ReadWriteOnce PVC.
