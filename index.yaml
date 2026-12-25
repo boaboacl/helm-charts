@@ -160,6 +160,21 @@ entries:
   monica:
   - apiVersion: v2
     appVersion: 6.0.0-preview.3
+    created: "2026-12-25T00:01:54.29533359Z"
+    dependencies:
+    - name: common
+      repository: https://bjw-s-labs.github.io/helm-charts/
+      version: 5.4.0
+    description: Monica - personal CRM and database, with web app, queue worker and
+      scheduler
+    digest: f5aebd08318d30718f3f9a2e276592724e9df6aef2ec6bf24a68f37d6d205467
+    name: monica
+    type: application
+    urls:
+    - https://github.com/boaboacl/helm-charts/releases/download/monica-0.1.2/monica-0.1.2.tgz
+    version: 0.1.2
+  - apiVersion: v2
+    appVersion: 6.0.0-preview.3
     created: "2026-12-24T23:58:16.872721172Z"
     dependencies:
     - name: common
@@ -296,4 +311,4 @@ entries:
     urls:
     - https://github.com/boaboacl/helm-charts/releases/download/paperless-ngx-0.1.0/paperless-ngx-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-24T23:58:16.872747301Z"
+generated: "2026-12-25T00:01:54.295374897Z"
