@@ -52,8 +52,9 @@ secret snapshot of every profile, including profiles multiplexed under
 `managedScope.keys`; per-agent platform tokens stay in each profile's `.env`.
 Managed keys are pinned and cannot be overridden by a profile.
 
-Managed scope is read at process start. Change `managedScope.checksum` when the
-Secret rotates so the Pod template changes and the StatefulSet rolls. See
+Managed scope is read at process start. Restart the StatefulSet after changing
+the referenced Secret (for example with a reload controller such as Stakater
+Reloader or a manual rollout). See
 [`examples/managed-scope.yaml`](examples/managed-scope.yaml).
 
 ## Connect
@@ -105,7 +106,6 @@ All default values are listed below; upstream pass-through configuration remains
 | `managedScope.dir` | `"/etc/hermes"` | Absolute managed scope directory. |
 | `managedScope.existingSecret` | `""` | Secret with the managed env values; empty falls back to `credentials.existingSecret`. |
 | `managedScope.keys` | `[]` | Exact Secret keys copied into `<dir>/.env` (shared provider credentials only). |
-| `managedScope.checksum` | `""` | Non-secret value changed on rotation to roll the StatefulSet. |
 | `agent` | Object | Default model and explicitly allowed API toolsets. |
 | `agent.model` | `"anthropic/claude-opus-4.6"` | Upstream model identifier; a corresponding provider credential is required for inference. |
 | `agent.provider` | `"openrouter"` | Provider identifier, including custom:<name> for an OpenAI-compatible endpoint. |

@@ -19,9 +19,6 @@ spec:
         app.kubernetes.io/component: gateway
       annotations:
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
-        {{- if and .Values.managedScope.enabled .Values.managedScope.checksum }}
-        checksum/managed-scope: {{ .Values.managedScope.checksum | quote }}
-        {{- end }}
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
