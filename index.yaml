@@ -85,6 +85,44 @@ entries:
   - annotations:
       artifacthub.io/category: ai-machine-learning
       artifacthub.io/changes: |
+        - kind: changed
+          description: "managedScope support for shared multiplexed-profile credentials; rotation handled by external reload controller or rollout"
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Upstream chart
+          url: https://github.com/helmforgedev/charts/tree/main/charts/hermes-agent
+        - name: Upstream
+          url: https://github.com/NousResearch/hermes-agent
+      boaboa.io/fork-of: helmforge/hermes-agent
+      boaboa.io/upstream-version: 1.0.3
+    apiVersion: v2
+    appVersion: 2026.9.24
+    created: "2026-12-29T06:13:51.711891151Z"
+    description: Persistent Hermes Agent gateway with authenticated API, controlled
+      configuration, native telemetry and recoverable state.
+    digest: 01f9712200b0165dac37a03aa1aaf61e4ef8bc4bb1f5ef4aa21143cb71b87b44
+    home: https://github.com/boaboacl/helm-charts/tree/main/charts/hermes-agent
+    icon: https://helmforge.dev/icons/charts/hermes-agent.png
+    keywords:
+    - hermes-agent
+    - ai
+    - automation
+    - kubernetes
+    kubeVersion: '>=1.30.0-0'
+    maintainers:
+    - name: boaboacl
+    name: hermes-agent
+    sources:
+    - https://github.com/boaboacl/helm-charts/tree/main/charts/hermes-agent
+    - https://github.com/helmforgedev/charts/tree/main/charts/hermes-agent
+    - https://github.com/NousResearch/hermes-agent
+    type: application
+    urls:
+    - https://github.com/boaboacl/helm-charts/releases/download/hermes-agent-1.0.5/hermes-agent-1.0.5.tgz
+    version: 1.0.5
+  - annotations:
+      artifacthub.io/category: ai-machine-learning
+      artifacthub.io/changes: |
         - kind: added
           description: "managedScope support for shared multiplexed-profile credentials"
       artifacthub.io/license: Apache-2.0
@@ -349,4 +387,4 @@ entries:
     urls:
     - https://github.com/boaboacl/helm-charts/releases/download/paperless-ngx-0.1.0/paperless-ngx-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-29T05:52:16.478010844Z"
+generated: "2026-12-29T06:13:51.711942457Z"
