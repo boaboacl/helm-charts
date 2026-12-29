@@ -1,0 +1,13 @@
+# Example: share provider credentials with every multiplexed Hermes profile.
+credentials:
+  existingSecret: hermes-provider
+
+managedScope:
+  enabled: true
+  dir: /etc/hermes
+  existingSecret: hermes-provider
+  keys:
+    - DEEPSEEK_API_KEY
+  # Bump this non-secret value whenever hermes-provider rotates so the
+  # StatefulSet pod template changes and Hermes restarts with the new .env.
+  checksum: "2026-12-29"

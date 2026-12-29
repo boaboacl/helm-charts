@@ -1,0 +1,34 @@
+annotations:
+  artifacthub.io/category: ai-machine-learning
+  artifacthub.io/changes: |
+    - kind: added
+      description: "managedScope support for shared multiplexed-profile credentials"
+  artifacthub.io/license: Apache-2.0
+  artifacthub.io/links: |
+    - name: Upstream chart
+      url: https://github.com/helmforgedev/charts/tree/main/charts/hermes-agent
+    - name: Upstream
+      url: https://github.com/NousResearch/hermes-agent
+  boaboa.io/fork-of: helmforge/hermes-agent
+  boaboa.io/upstream-version: "1.0.3"
+apiVersion: v2
+appVersion: 2026.9.24
+description: Persistent Hermes Agent gateway with authenticated API, controlled configuration,
+  native telemetry and recoverable state.
+home: https://github.com/boaboacl/helm-charts/tree/main/charts/hermes-agent
+icon: https://helmforge.dev/icons/charts/hermes-agent.png
+keywords:
+- hermes-agent
+- ai
+- automation
+- kubernetes
+kubeVersion: '>=1.30.0-0'
+maintainers:
+- name: boaboacl
+name: hermes-agent
+sources:
+- https://github.com/boaboacl/helm-charts/tree/main/charts/hermes-agent
+- https://github.com/helmforgedev/charts/tree/main/charts/hermes-agent
+- https://github.com/NousResearch/hermes-agent
+type: application
+version: 1.0.4
