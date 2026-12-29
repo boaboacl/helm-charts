@@ -43,6 +43,7 @@ tests:
     template: configmap.yaml
     set:
       backup.enabled: true
+      backup.timeZone: Etc/UTC
     asserts:
       - failedTemplate:
           errorMessage: backup/restore requires persistence.enabled, backup.s3.bucket and backup.s3.existingSecret
@@ -50,6 +51,7 @@ tests:
     template: configmap.yaml
     set:
       backup.enabled: true
+      backup.timeZone: Etc/UTC
       backup.s3.bucket: hermes-backups
       backup.s3.existingSecret: s3
       persistence.accessModes:
@@ -61,6 +63,7 @@ tests:
     template: configmap.yaml
     set:
       backup.enabled: true
+      backup.timeZone: Etc/UTC
       backup.s3.bucket: hermes-backups
       backup.s3.existingSecret: s3
       backup.s3.endpoint: http://storage:8333

@@ -1,8 +1,8 @@
 annotations:
   artifacthub.io/category: ai-machine-learning
   artifacthub.io/changes: |
-    - kind: added
-      description: "managedScope support for shared multiplexed-profile credentials"
+    - kind: changed
+      description: "managedScope support for shared multiplexed-profile credentials; rotation handled by external reload controller or rollout"
   artifacthub.io/license: Apache-2.0
   artifacthub.io/links: |
     - name: Upstream chart
@@ -31,4 +31,4 @@ sources:
 - https://github.com/helmforgedev/charts/tree/main/charts/hermes-agent
 - https://github.com/NousResearch/hermes-agent
 type: application
-version: 1.0.4
+version: 1.0.5

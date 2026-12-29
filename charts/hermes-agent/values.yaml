@@ -33,8 +33,6 @@ managedScope:
   existingSecret: ""
   # -- Exact Secret keys copied into <dir>/.env as dotenv entries (shared provider credentials only).
   keys: []
-  # -- Non-secret checksum value; change alongside Secret rotation to roll the StatefulSet.
-  checksum: ""
 # -- Default model and explicitly allowed API toolsets.
 agent:
   # -- Upstream model identifier; a corresponding provider credential is required for inference.

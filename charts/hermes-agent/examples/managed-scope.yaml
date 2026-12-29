@@ -8,6 +8,3 @@ managedScope:
   existingSecret: hermes-provider
   keys:
     - DEEPSEEK_API_KEY
-  # Bump this non-secret value whenever hermes-provider rotates so the
-  # StatefulSet pod template changes and Hermes restarts with the new .env.
-  checksum: "2026-12-29"
