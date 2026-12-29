@@ -1,0 +1,110 @@
+# Pinned MCP server package. The chart renders `npx -y <package>@<version>`
+# as the container command so consumers can bump the version explicitly.
+mcp:
+  package: "@ellamaxine/actual-budget-mcp"
+  version: "1.0.3"
+
+controllers:
+  main:
+    type: deployment
+    # Serialized SQLite budget cache; a rolling overlap would duplicate work.
+    strategy: Recreate
+    replicas: 1
+    pod:
+      securityContext:
+        # The node image runs as node (UID/GID 1000); fsGroup makes emptyDir
+        # cache volumes writable by that non-root user.
+        fsGroup: 1000
+    containers:
+      main:
+        image:
+          repository: docker.io/library/node
+          tag: "22-bookworm-slim"
+          digest: sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e
+          pullPolicy: IfNotPresent
+        # command/args are derived in templates/common.yaml from mcp.package
+        # and mcp.version (`npx -y <package>@<version>`).
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
+          runAsGroup: 1000
+        # App-generic runtime settings only. Deployment-specific settings
+        # (TZ, ACTUAL_SERVER_URL, ACTUAL_SYNC_ID, etc.) belong in consumer
+        # values, not here.
+        env:
+          ACTUAL_DATA_DIR: /tmp/actual
+          NPM_CONFIG_CACHE: /tmp/.npm
+          HOME: /tmp
+          MCP_HTTP_PORT: "3000"
+          MCP_HTTP_HOST: 0.0.0.0
+        ports:
+          - name: http
+            containerPort: 3000
+            protocol: TCP
+        probes:
+          readiness:
+            enabled: true
+            type: tcp
+            port: 3000
+            spec:
+              initialDelaySeconds: 10
+              periodSeconds: 10
+              timeoutSeconds: 5
+          liveness:
+            enabled: true
+            type: tcp
+            port: 3000
+            spec:
+              initialDelaySeconds: 30
+              periodSeconds: 30
+              timeoutSeconds: 5
+              failureThreshold: 5
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
+
+# Environment variables merged into the main container. Deployment-specific
+# settings (TZ, ACTUAL_SERVER_URL, ACTUAL_SYNC_ID, etc.) belong in consumer
+# values, not here.
+env: {}
+
+# Names of existing Secrets injected wholesale as env vars via envFrom.
+# Consumers provide MCP_BEARER_TOKEN, ACTUAL_API_KEY and, when end-to-end
+# encryption is enabled, ACTUAL_ENCRYPTION_PASSWORD. The chart never creates
+# Secrets.
+secret:
+  existingSecrets: []
+
+service:
+  # MCP streamable HTTP endpoint (/mcp). ClusterIP only — never exposed via
+  # Ingress by this chart.
+  main:
+    controller: main
+    type: ClusterIP
+    ports:
+      http:
+        enabled: true
+        port: 3000
+        targetPort: http
+        protocol: TCP
+        primary: true
+
+persistence:
+  # Decrypted budget cache and npx install cache are scratch-only.
+  actual-data:
+    enabled: true
+    type: emptyDir
+    advancedMounts:
+      main:
+        main:
+          - path: /tmp/actual
+  npm-cache:
+    enabled: true
+    type: emptyDir
+    advancedMounts:
+      main:
+        main:
+          - path: /tmp/.npm

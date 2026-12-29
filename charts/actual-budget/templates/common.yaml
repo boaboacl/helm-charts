@@ -1,0 +1,29 @@
+{{- /* Initialize the common library first so library helpers (fullname, etc.)
+resolve against merged dependency defaults. */ -}}
+{{- include "bjw-s.common.loader.init" . }}
+
+{{- /*
+Apply sharedEnv to every container, and inject existingSecrets as envFrom.
+The chart never creates Secrets from values.
+*/ -}}
+{{- $sharedEnv := get .Values "sharedEnv" | default dict }}
+{{- $secretValues := get .Values "secret" | default dict }}
+{{- $existingSecrets := without (get $secretValues "existingSecrets" | default list) "" }}
+{{- range $controllerName, $controller := .Values.controllers }}
+  {{- range $containerName, $container := (get $controller "containers" | default dict) }}
+    {{- if $sharedEnv }}
+      {{- $env := get $container "env" | default dict }}
+      {{- $_ := mergeOverwrite $env (deepCopy $sharedEnv) }}
+      {{- $_ := set $container "env" $env }}
+    {{- end }}
+    {{- if $existingSecrets }}
+      {{- $envFrom := get $container "envFrom" | default list }}
+      {{- range $secretName := $existingSecrets }}
+        {{- $envFrom = append $envFrom (dict "secretRef" (dict "name" $secretName)) }}
+      {{- end }}
+      {{- $_ := set $container "envFrom" $envFrom }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+{{- include "bjw-s.common.loader.generate" . }}
