@@ -1,5 +1,37 @@
 apiVersion: v1
 entries:
+  actual-budget:
+  - apiVersion: v2
+    appVersion: 26.12.0
+    created: "2026-12-29T13:50:58.235780056Z"
+    dependencies:
+    - name: common
+      repository: https://bjw-s-labs.github.io/helm-charts/
+      version: 5.4.0
+    description: Actual Budget - single-replica personal finance sync server and web
+      UI with persistent /data storage
+    digest: 557c28dee861180e35bc104cf4dfccb7b16f409bff016c8da5975964b116ad28
+    name: actual-budget
+    type: application
+    urls:
+    - https://github.com/boaboacl/helm-charts/releases/download/actual-budget-0.1.0/actual-budget-0.1.0.tgz
+    version: 0.1.0
+  actual-budget-mcp:
+  - apiVersion: v2
+    appVersion: 1.0.3
+    created: "2026-12-29T13:50:58.484386469Z"
+    dependencies:
+    - name: common
+      repository: https://bjw-s-labs.github.io/helm-charts/
+      version: 5.4.0
+    description: MCP server for Actual Budget over streamable HTTP with bearer authentication,
+      ClusterIP-only
+    digest: fe2eef1b07393aa0055190ed9d0d27a2511e9ce1e18bd15af7d3ea339173e15f
+    name: actual-budget-mcp
+    type: application
+    urls:
+    - https://github.com/boaboacl/helm-charts/releases/download/actual-budget-mcp-0.1.0/actual-budget-mcp-0.1.0.tgz
+    version: 0.1.0
   browser:
   - apiVersion: v2
     appVersion: latest
@@ -387,4 +419,4 @@ entries:
     urls:
     - https://github.com/boaboacl/helm-charts/releases/download/paperless-ngx-0.1.0/paperless-ngx-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-29T06:13:51.711942457Z"
+generated: "2026-12-29T13:50:58.484431614Z"
