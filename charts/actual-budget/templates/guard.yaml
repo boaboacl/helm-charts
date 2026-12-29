@@ -1,0 +1,11 @@
+{{- $main := get (.Values.controllers | default dict) "main" | default dict }}
+{{- $replicas := get $main "replicas" | default 1 | int }}
+{{- if gt $replicas 1 }}
+{{- fail (printf "actual-budget supports exactly 1 replica (got %d): budget state lives on a single ReadWriteOnce /data volume backed by SQLite. Refusing to render." $replicas) }}
+{{- end }}
+{{- $containers := get $main "containers" | default dict }}
+{{- $mainContainer := get $containers "main" | default dict }}
+{{- $image := get $mainContainer "image" | default dict }}
+{{- if not (get $image "repository" | default "") }}
+{{- fail "controllers.main.containers.main.image.repository is required" }}
+{{- end }}

@@ -1,0 +1,97 @@
+controllers:
+  main:
+    type: deployment
+    # RWO data volume: a rolling two-pod overlap would conflict on the claim.
+    strategy: Recreate
+    replicas: 1
+    pod:
+      securityContext:
+        # Actual's image ships an `actual` user (UID/GID 1001) and /data is
+        # owned by it; fsGroup keeps a freshly provisioned PVC writable.
+        fsGroup: 1001
+    containers:
+      main:
+        image:
+          repository: ghcr.io/actualbudget/actual
+          tag: "26.12.0"
+          digest: sha256:8d54b6672b0f006b24280899baa16feb84f68b4e79b14040aaaed4227ebe3316
+          pullPolicy: IfNotPresent
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          runAsGroup: 1001
+        # Site-agnostic defaults only. Deployment-specific settings (TZ, OIDC,
+        # etc.) are consumer-supplied — see docs/CHART_CONVENTIONS.md and the
+        # README consumer example.
+        env: {}
+        ports:
+          - name: http
+            containerPort: 5006
+            protocol: TCP
+        probes:
+          readiness:
+            enabled: true
+            type: HTTP
+            path: /health
+            port: 5006
+            spec:
+              initialDelaySeconds: 10
+              periodSeconds: 10
+              timeoutSeconds: 5
+          liveness:
+            enabled: true
+            type: HTTP
+            path: /health
+            port: 5006
+            spec:
+              initialDelaySeconds: 30
+              periodSeconds: 30
+              timeoutSeconds: 5
+              failureThreshold: 5
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+
+# Environment variables applied to every container. Deployment-specific
+# settings (TZ, ACTUAL_OPENID_*, etc.) belong in consumer values, not here.
+sharedEnv: {}
+
+# Names of existing Secrets injected wholesale as env vars via envFrom.
+# Disabled by default; the chart never creates Secrets.
+secret:
+  existingSecrets: []
+
+service:
+  # Web UI / sync API
+  main:
+    controller: main
+    ports:
+      http:
+        enabled: true
+        port: 80
+        targetPort: http
+        protocol: TCP
+        primary: true
+
+persistence:
+  # Actual Budget server files and user budgets live under /data.
+  # `suffix: data` keeps the PVC name stable as <fullname>-data.
+  data:
+    enabled: true
+    type: persistentVolumeClaim
+    retain: true
+    accessMode: ReadWriteOnce
+    size: 5Gi
+    suffix: data
+    advancedMounts:
+      main:
+        main:
+          - path: /data
+
+ingress:
+  # Disabled by default — enable and supply host/TLS in consumer values.
+  main:
+    enabled: false
